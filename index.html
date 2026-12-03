@@ -46,6 +46,7 @@
       </div>
       <div class="step" data-season="2015" data-mode="zone">
         <h3>2014-15: the flip</h3>
+        <p>So teams finally did the math. Stepping back from a long two to a three was worth about a quarter of a point more per shot, every single time.</p>
         <p>This is the first season the league took more threes than midrange shots. Watch the blue band around the arc start to thicken while the pink ring thins out.</p>
       </div>
       <div class="step" data-season="2019" data-mode="zone">
@@ -61,9 +62,10 @@
         <p>Here's the strange part: players actually got <em>better</em> at the midrange. It's worth <strong>0.83 points per shot</strong> now, up from 0.76.</p>
         <p>It still didn't matter. Everything else got better too, and the midrange is still the reddest part of the floor.</p>
       </div>
-      <div class="step" data-season="2025" data-mode="zone">
+      <div class="step" data-season="2025" data-mode="zone" data-team="keep">
         <h3>Your turn</h3>
         <p>Drag the slider, press play, or switch the colors to explore any season yourself. Hover a hexagon to see exactly how many shots came from that spot and what they were worth.</p>
+        <p>Pick your team from the menu to see how its shot map changed, with the league average next to every number.</p>
       </div>
     </div>
 
@@ -79,6 +81,11 @@
         <span>Color by</span>
         <label><input type="radio" name="color-mode" value="zone" checked> Zone</label>
         <label><input type="radio" name="color-mode" value="pps"> Points per shot</label>
+        <label class="team-pick">Team
+          <select id="team">
+            <option value="">All teams</option>
+          </select>
+        </label>
       </div>
 
       <div id="court"></div>
@@ -103,6 +110,33 @@
     <h2>Every season at once</h2>
     <p class="note">Animation is great for watching a change happen, but it's hard to compare two moments from memory. Here is every season side by side. Click any court to load it in the big chart above.</p>
     <div id="minis"></div>
+  </section>
+
+  <section class="ending">
+    <h2>The takeaway</h2>
+    <p class="big-takeaway">The midrange didn't die because players got worse at it. They actually got better. It died because a gap of about a quarter of a point per shot, repeated on thousands of shots every season, was too big to ignore.</p>
+    <p>You can see all three parts of that on this page. The dumbbell chart shows the midrange improving from 0.76 to 0.83 points per shot and still finishing last. The line chart shows its share of shots collapsing right after threes pass it in 2014-15. And the small multiples show the pink ring around the paint fading away season by season, while the shots at the rim barely change.</p>
+
+    <h3>Why we built it this way</h3>
+    <p>Most shot charts you can find online show one team or one season at a time, so the change across the whole league is hard to see. We put 22 seasons and about 4.4 million shots on one court, measured per team per game so seasons are fair to compare, and we ask you to guess the trend before showing it, since seeing how far off your own guess was makes the drop stick.</p>
+
+    <h3>Demo video</h3>
+    <div class="video">
+      <iframe src="https://www.youtube.com/embed/2FvUybT8fm4" title="The Death of the Midrange demo video" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+
+    <h3>Data and methods</h3>
+    <ul class="methods">
+      <li><strong>Data:</strong> <a href="https://github.com/DomSamangy/NBA_Shots_04_25" target="_blank">NBA_Shots_04_25</a> by DomSamangy, every shot attempt from 2003-04 to 2024-25, about 4.4 million shots.</li>
+      <li><strong>Zones:</strong> we grouped the NBA's seven shot zones into five. Rim is the restricted area, Corner 3 combines both corners, and backcourt heaves are dropped.</li>
+      <li><strong>Points per shot:</strong> points scored divided by shot attempts. Free throws aren't included.</li>
+      <li><strong>Per game:</strong> hexagon sizes use shots per team per game, so shortened seasons like 2011-12, 2019-20 and 2020-21 don't look like fake drops.</li>
+      <li><strong>Teams:</strong> franchises that moved or renamed are grouped under their current name, so the Seattle SuperSonics seasons show up under the Oklahoma City Thunder and the New Jersey Nets under the Brooklyn Nets.</li>
+      <li><strong>Hexagon size:</strong> the size scale is capped at the 98th percentile. Otherwise the spot right under the rim is so big that every other hexagon shrinks to a dot.</li>
+      <li><strong>Data fix:</strong> the 2019-20, 2020-21 and 2021-22 seasons store shot locations at a tenth of the normal scale. We found it when those courts came out squished around the hoop, and rescaled them by checking the coordinates against each shot's listed distance.</li>
+    </ul>
+
+    <p class="team">Made by <strong>Shot Chart Crew</strong>: Aarman Sachdev, Elias Robles, Chase Wada</p>
   </section>
 
   <section class="writeup">

@@ -90,6 +90,14 @@ const grid = await d3.csv('data/shot_grid.csv', d3.autoType);
 const zoneRows = await d3.csv('data/zones_by_season.csv', d3.autoType);
 const teamGames = await d3.csv('data/team_games.csv', d3.autoType);
 const gamesBySeason = new Map(teamGames.map((d) => [d.season, d.team_games]));
+const teamList = await d3.csv('data/teams.csv', d3.autoType);
+const teamGameRows = await d3.csv('data/team_games_by_team.csv', d3.autoType);
+const gamesByTeam = d3.rollup(
+  teamGameRows,
+  (v) => v[0].games,
+  (d) => d.team_id,
+  (d) => d.season,
+);
 
 const hexRadius = 15;
 const hexbin = d3Hexbin()
@@ -101,9 +109,8 @@ const hexbin = d3Hexbin()
     [width, height],
   ]);
 
-function binsForSeason(season) {
-  const games = gamesBySeason.get(season);
-  return hexbin(grid.filter((d) => d.season === season))
+function makeBins(rows, games) {
+  return hexbin(rows)
     .map((bin) => {
       const shots = d3.sum(bin, (d) => d.shots);
       const byZone = d3.rollups(
@@ -126,7 +133,10 @@ function binsForSeason(season) {
 }
 
 const seasons = d3.range(2004, 2026);
-const allBins = new Map(seasons.map((s) => [s, binsForSeason(s)]));
+const gridBySeason = d3.group(grid, (d) => d.season);
+const allBins = new Map(
+  seasons.map((s) => [s, makeBins(gridBySeason.get(s), gamesBySeason.get(s))]),
+);
 const capPerGame = d3.quantile(
   [...allBins.values()]
     .flat()
@@ -162,6 +172,43 @@ const shareBySeason = d3.rollup(
   },
   (d) => d.season,
 );
+
+let currentTeam = null;
+const teamCache = new Map();
+
+function sharesFromGrid(rows) {
+  const total = d3.sum(rows, (d) => d.shots);
+  const byZone = d3.rollup(
+    rows,
+    (v) => d3.sum(v, (d) => d.shots),
+    (d) => d.zone,
+  );
+  const share = (zone) => (byZone.get(zone) ?? 0) / total;
+  return {
+    Rim: share('Rim'),
+    'Short paint': share('Short paint'),
+    Midrange: share('Midrange'),
+    '3-pointers': share('Corner 3') + share('Above-break 3'),
+  };
+}
+
+async function loadTeam(teamId) {
+  if (teamCache.has(teamId)) return teamCache.get(teamId);
+  const rows = await d3.csv(`data/teams/${teamId}.csv`, d3.autoType);
+  const bySeason = d3.group(rows, (d) => d.season);
+  const games = gamesByTeam.get(teamId);
+  const data = {
+    bins: new Map([...bySeason].map(([s, r]) => [s, makeBins(r, games.get(s))])),
+    shares: new Map([...bySeason].map(([s, r]) => [s, sharesFromGrid(r)])),
+  };
+  teamCache.set(teamId, data);
+  return data;
+}
+
+function binsFor(season) {
+  if (!currentTeam) return allBins.get(season);
+  return teamCache.get(currentTeam).bins.get(season) ?? [];
+}
 
 const gw = 760;
 const gh = 320;
@@ -339,7 +386,7 @@ d3.select('#reveal').on('click', () => {
 
 const courtLabels = [
   { key: 'Rim', x: 0, y: -1.1 },
-  { key: 'Midrange', x: -14.5, y: 12 },
+  { key: 'Midrange', x: -13, y: 12 },
   { key: '3-pointers', x: 0, y: 34 },
 ];
 
@@ -353,8 +400,16 @@ const labelText = labelLayer
   .attr('text-anchor', 'middle');
 
 function drawCourtLabels(season) {
-  const share = shareBySeason.get(season);
-  labelText.text((d) => `${d.key} ${d3.format('.0%')(share[d.key])}`);
+  const league = shareBySeason.get(season);
+  const pct = d3.format('.0%');
+  if (!currentTeam) {
+    labelText.text((d) => `${d.key} ${pct(league[d.key])}`);
+    return;
+  }
+  const team = teamCache.get(currentTeam).shares.get(season);
+  labelText.text((d) =>
+    team ? `${d.key} ${pct(team[d.key])} (league ${pct(league[d.key])})` : `${d.key}: no games`,
+  );
 }
 
 const tooltip = d3.select('#tooltip');
@@ -385,7 +440,7 @@ function draw(season) {
 
   hexLayer
     .selectAll('path')
-    .data(allBins.get(season), (d) => d.key)
+    .data(binsFor(season), (d) => d.key)
     .join(
       (enter) =>
         enter
@@ -792,6 +847,24 @@ function stopPlaying() {
   }
 }
 
+const teamSelect = d3.select('#team');
+teamSelect
+  .selectAll('option.team-option')
+  .data(teamList)
+  .join('option')
+  .attr('class', 'team-option')
+  .attr('value', (d) => d.team_id)
+  .text((d) => d.team);
+
+async function setTeam(teamId) {
+  teamSelect.property('value', teamId ?? '');
+  if (teamId) await loadTeam(teamId);
+  currentTeam = teamId || null;
+  draw(+slider.property('value'));
+}
+
+teamSelect.on('change', (event) => setTeam(event.target.value ? +event.target.value : null));
+
 const steps = d3.selectAll('#scrolly .step');
 
 scrollama()
@@ -801,6 +874,10 @@ scrollama()
       return this === element;
     });
     stopPlaying();
+    if (currentTeam && element.dataset.team !== 'keep') {
+      currentTeam = null;
+      teamSelect.property('value', '');
+    }
     const season = +element.dataset.season;
     slider.property('value', season);
     draw(season);
