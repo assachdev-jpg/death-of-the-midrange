@@ -139,27 +139,6 @@
     <p class="team">Made by <strong>Shot Chart Crew</strong>: Aarman Sachdev, Elias Robles, Chase Wada</p>
   </section>
 
-  <section class="writeup">
-    <h2>Prototype writeup</h2>
-
-    <h3>What we've done so far</h3>
-    <p>
-      We picked a dataset of every NBA shot from 2004 to 2025, about 4.4 million shots, and wrote a Python script that shrinks it down to a shot count, makes, and points for every one-foot spot on the court in every season.
-      We grouped the league's seven shot zones into five (rim, short paint, midrange, corner 3, and above-the-break 3) so the same colors can carry through every chart on the page.
-      We drew a half-court in D3 to real NBA dimensions, including the restricted area, the paint, and the exact 3-point line, and put hexagons on top of it where size shows shots per team per game and color shows either the zone or binned points per shot.
-      The season slider and play button animate the map from 2004 to 2025, labels on the court update with each zone's share, and a linked line chart lets you click any season to jump the court there.
-      Even in this rough version you can watch the midrange ring empty out while the corners and the arc fill in, which is the core of our story: midrange went from about 36% of all shots to under 10%, and threes passed it in 2014-15.
-    </p>
-
-    <h3>What will be most challenging</h3>
-    <p>
-      The hardest design problem is keeping the court readable while it shows a lot at once, since size and color are already doing two jobs and we still want to add a team filter.
-      We also have to be careful with the data itself, because we found that three seasons (2019-20 through 2021-22) store shot locations at a tenth of the normal scale, and we had to fix them by checking the coordinates against each shot's listed distance.
-      Another challenge is turning these charts into a real story, which means building scroll steps, a "guess the trend" opener, and annotations that point out the surprises, like the fact that rim attempts didn't actually grow and the midrange shots mostly turned into threes.
-      Finally, research we covered in class shows animation is better for presenting than for analysis, so we plan to add small multiples of every season next to the animated court, and fitting both into the page without crowding it will take careful layout work.
-    </p>
-  </section>
-
   <div id="tooltip" hidden></div>
 </body>
 </html>
