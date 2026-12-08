@@ -16,7 +16,7 @@ const zoneOrder = ['Rim', 'Short paint', 'Midrange', 'Corner 3', 'Above-break 3'
 const zoneColor = d3
   .scaleOrdinal()
   .domain(zoneOrder)
-  .range(['#d55e00', '#e69f00', '#cc79a7', '#56b4e9', '#0072b2']);
+  .range(['#7b3294', '#969696', '#cc79a7', '#56b4e9', '#0072b2']);
 
 function arcPoints(cx, cy, r, start, end) {
   return d3.range(0, 1.0001, 0.01).map((t) => {
@@ -150,7 +150,7 @@ const ppsBins = [0.8, 0.95, 1.1, 1.25];
 const ppsColor = d3
   .scaleThreshold()
   .domain(ppsBins)
-  .range(['#b2182b', '#ef8a62', '#fddbc7', '#67a9cf', '#2166ac']);
+  .range(['#d73027', '#fc8d59', '#fee08b', '#91cf60', '#1a9850']);
 const ppsLabels = ['Under 0.80', '0.80 to 0.95', '0.95 to 1.10', '1.10 to 1.25', '1.25 and up'];
 
 let colorMode = 'zone';
@@ -691,7 +691,7 @@ const lineZones = ['Rim', 'Short paint', 'Midrange', '3-pointers'];
 const lineColor = d3
   .scaleOrdinal()
   .domain(lineZones)
-  .range(['#d55e00', '#e69f00', '#cc79a7', '#0072b2']);
+  .range(['#7b3294', '#969696', '#cc79a7', '#0072b2']);
 
 const lw = 760;
 const lh = 340;
